@@ -5,13 +5,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class QuadTree<T extends AxisAlignable> {
     public static final double MIN_SIZE = 15.0;
 
     private static class QuadNode<T extends AxisAlignable> {
-        private Rectangle2D bounds;
+        private final Rectangle2D bounds;
         private QuadNode<T>[] children;
 
         private List<T> objects;
@@ -25,8 +24,8 @@ public class QuadTree<T extends AxisAlignable> {
         }
 
         private void subdivide() {
-            double hw = bounds.getWidth() / 2.0;
-            double hh = bounds.getHeight() / 2.0;
+            var hw = bounds.getWidth() / 2.0;
+            var hh = bounds.getHeight() / 2.0;
 
             Rectangle2D NW = new Rectangle2D.Double(
                     bounds.getMinX(), bounds.getMinY(), hw, hh);
@@ -43,41 +42,40 @@ public class QuadTree<T extends AxisAlignable> {
             children[2] = new QuadNode<>(SW);
             children[3] = new QuadNode<>(SE);
 
-            for (QuadNode<T> child : children) {
-                child.add(objects.get(0));
+            for (var child : children) {
+                child.add(objects.getFirst());
             }
             objects = null;
         }
 
-        public boolean add(T object) {
+        public void add(T object) {
             //Does not intersect? So can't add.
             if (!object.intersects(bounds)) {
-                return false;
+                return;
             }
 
             //If intersects and hold no objects, add the object
             if (isEmpty()) {
                 objects = new ArrayList<>();
                 objects.add(object);
-                return true;
+                return;
             }
 
             //A minimum sized node will hold any number of objects
             if (objects != null && hasMinimumSize()) {
                 objects.add(object);
-                return true;
+                return;
             }
 
-            //If has no children and a second object is added, subdivide
+            //If it has no children and a second object is added, subdivide
             if (children == null) {
                 subdivide();
             }
 
             //Add the object to the children
-            for (QuadNode<T> child : children) {
+            for (var child : children) {
                 child.add(object);
             }
-            return true;
         }
 
         public void find(Rectangle2D area, Set<T> result) {
@@ -89,14 +87,14 @@ public class QuadTree<T extends AxisAlignable> {
             if (objects != null) {
                 result.addAll(objects.stream()
                         .filter(nodeObject -> nodeObject.intersects(area))
-                        .collect(Collectors.toList())
+                        .toList()
                 );
                 return;
             }
 
             //Otherwise, find if the children have colliding objects.
             if (children != null) {
-                for (QuadNode<T> child : children) {
+                for (var child : children) {
                     child.find(area, result);
                 }
             }
@@ -113,14 +111,14 @@ public class QuadTree<T extends AxisAlignable> {
             if (objects != null) {
                 result.addAll(objects.stream()
                         .filter(nodeObject -> nodeObject.intersects(area))
-                        .collect(Collectors.toList())
+                        .toList()
                 );
                 return;
             }
 
             //Otherwise, find if the children have colliding objects.
             if (children != null) {
-                for (QuadNode<T> child : children) {
+                for (var child : children) {
                     child.debugFind(area, result, tested, hit);
                 }
             }
@@ -129,18 +127,17 @@ public class QuadTree<T extends AxisAlignable> {
         public void remove(T object) {
             if (objects != null) {
                 objects.remove(object);
-
                 if (objects.isEmpty()) {
                     objects = null;
                 }
             }
 
             if (children != null) {
-                for (QuadNode<T> child : children) {
+                for (var child : children) {
                     child.remove(object);
                 }
 
-                Set<T> objs = list();
+                var objs = list();
                 if (objs.size() <= 1) {
                     children = null;
 
@@ -153,14 +150,14 @@ public class QuadTree<T extends AxisAlignable> {
         public void getNodeBounds(List<Rectangle2D> nodeBounds) {
             nodeBounds.add(bounds);
             if (children != null) {
-                for (QuadNode<T> child : children) {
+                for (var child : children) {
                     child.getNodeBounds(nodeBounds);
                 }
             }
         }
 
         public Set<T> list() {
-            Set<T> result = new HashSet<>();
+            var result = new HashSet<T>();
             list(result);
             return result;
         }
@@ -171,7 +168,7 @@ public class QuadTree<T extends AxisAlignable> {
             }
 
             if (children != null) {
-                for (QuadNode<T> child : children) {
+                for (var child : children) {
                     child.list(values);
                 }
             }
@@ -182,7 +179,7 @@ public class QuadTree<T extends AxisAlignable> {
         }
     }
 
-    private QuadNode<T> root;
+    private final QuadNode<T> root;
 
     public QuadTree(Rectangle2D bounds) {
         root = new QuadNode<>(bounds);
@@ -197,26 +194,23 @@ public class QuadTree<T extends AxisAlignable> {
     }
 
     public Set<T> findCollisions(Rectangle2D area) {
-        Set<T> result = new HashSet<>();
+        var result = new HashSet<T>();
         root.find(area, result);
         return result;
     }
 
-    public Set<T> debugFindCollisions(Rectangle2D area, List<Rectangle2D> tested, List<Rectangle2D> hit) {
-        Set<T> result = new HashSet<>();
-        root.debugFind(area, result, tested, hit);
-        return result;
+    public void debugFindCollisions(Rectangle2D area, List<Rectangle2D> tested, List<Rectangle2D> hit) {
+        root.debugFind(area, new HashSet<>(), tested, hit);
     }
 
 
     public List<Rectangle2D> getNodeBounds() {
-        List<Rectangle2D> nodeBounds = new ArrayList<>();
+        var nodeBounds = new ArrayList<Rectangle2D>();
         root.getNodeBounds(nodeBounds);
         return nodeBounds;
     }
 
     public Set<T> list() {
         return root.list();
-
     }
 }

@@ -2,12 +2,11 @@ package br.pucpr.quadtree.ui;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 
 public class QuadTreeFrame extends JFrame {
     private JPanel pnlNorth;
     private JPanel pnlSouth;
-    private JQuadTree quadTree = new JQuadTree();
+    private final JQuadTree quadTree = new JQuadTree();
 
     public QuadTreeFrame() {
         setSize(new Dimension(800, 620));
@@ -20,17 +19,13 @@ public class QuadTreeFrame extends JFrame {
         add(quadTree, BorderLayout.CENTER);
     }
 
-    public static void main(String args[]) {
-        EventQueue.invokeLater(() -> new QuadTreeFrame().setVisible(true));
-    }
-
     private JPanel getPnlNorth() {
         if (pnlNorth != null) {
             return pnlNorth;
         }
 
         pnlNorth = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        pnlNorth.add(new JLabel("Right click to create a circle. Left click to remove. Middle click to test collision."));
+        pnlNorth.add(new JLabel("Click to add / remove circles. Shift+click to test collision."));
         return pnlNorth;
     }
 
@@ -40,12 +35,12 @@ public class QuadTreeFrame extends JFrame {
         }
 
         JButton btnRandom = new JButton("Random");
-        btnRandom.addActionListener(this::onRandom);
+        btnRandom.addActionListener(_ -> quadTree.random(200));
         JButton btnClear = new JButton("Clear");
-        btnClear.addActionListener(this::onClear);
+        btnClear.addActionListener(_ -> quadTree.clear());
 
         JButton btnClose = new JButton("Close");
-        btnClose.addActionListener(this::onClose);
+        btnClose.addActionListener(_ -> System.exit(0));
 
         pnlSouth = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         pnlSouth.add(btnRandom);
@@ -54,16 +49,7 @@ public class QuadTreeFrame extends JFrame {
         return pnlSouth;
     }
 
-    private void onRandom(ActionEvent evt) {
-        quadTree.random(200);
-    }
-
-
-    private void onClear(ActionEvent evt) {
-        quadTree.clear();
-    }
-
-    private void onClose(ActionEvent evt) {
-        System.exit(0);
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> new QuadTreeFrame().setVisible(true));
     }
 }
