@@ -99,10 +99,10 @@ public class JQuadTree extends JComponent {
         var hits = hit.size() + tested.size();
 
         g2d.drawString(
-            "Objects: %d Collisions: Boxes: %d Objects: %d Total: %d".formatted(
-                quadTree.list().size(),
-                hits, Circle.touchCount,
-                hits + Circle.touchCount), 0, SIZE + 20
+                "Objects: %d Collisions: Boxes: %d Objects: %d Total: %d".formatted(
+                        quadTree.list().size(),
+                        hits, Circle.touchCount,
+                        hits + Circle.touchCount), 0, SIZE + 20
         );
 
         g2d.dispose();
@@ -141,7 +141,6 @@ public class JQuadTree extends JComponent {
         private boolean touched = false;
         private final Ellipse2D circle;
 
-
         public Circle(double x, double y, double radius) {
             final double hr = radius / 2.0;
             circle = new Ellipse2D.Double(x - hr, y - hr, radius, radius);
@@ -166,6 +165,5 @@ public class JQuadTree extends JComponent {
             found = false;
             touched = false;
         }
-
     }
 }

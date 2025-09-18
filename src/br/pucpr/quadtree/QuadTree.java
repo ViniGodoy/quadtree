@@ -27,13 +27,13 @@ public class QuadTree<T extends AxisAlignable> {
             var hw = bounds.getWidth() / 2.0;
             var hh = bounds.getHeight() / 2.0;
 
-            Rectangle2D NW = new Rectangle2D.Double(
+            var NW = new Rectangle2D.Double(
                     bounds.getMinX(), bounds.getMinY(), hw, hh);
-            Rectangle2D NE = new Rectangle2D.Double(
+            var NE = new Rectangle2D.Double(
                     bounds.getMinX() + hw, bounds.getMinY(), hw, hh);
-            Rectangle2D SW = new Rectangle2D.Double(
+            var SW = new Rectangle2D.Double(
                     bounds.getMinX(), bounds.getMinY() + hh, hw, hh);
-            Rectangle2D SE = new Rectangle2D.Double(
+            var SE = new Rectangle2D.Double(
                     bounds.getMinX() + hw, bounds.getMinY() + hh, hw, hh);
 
             children = new QuadNode[4];
@@ -83,7 +83,7 @@ public class QuadTree<T extends AxisAlignable> {
                 return;
             }
 
-            //If there are objects in this node, test if they colide.
+            //If there are objects in this node, test if they collide.
             if (objects != null) {
                 result.addAll(objects.stream()
                         .filter(nodeObject -> nodeObject.intersects(area))
@@ -202,7 +202,6 @@ public class QuadTree<T extends AxisAlignable> {
     public void debugFindCollisions(Rectangle2D area, List<Rectangle2D> tested, List<Rectangle2D> hit) {
         root.debugFind(area, new HashSet<>(), tested, hit);
     }
-
 
     public List<Rectangle2D> getNodeBounds() {
         var nodeBounds = new ArrayList<Rectangle2D>();

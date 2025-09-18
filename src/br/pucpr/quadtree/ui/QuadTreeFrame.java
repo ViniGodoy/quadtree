@@ -34,12 +34,12 @@ public class QuadTreeFrame extends JFrame {
             return pnlSouth;
         }
 
-        JButton btnRandom = new JButton("Random");
+        var btnRandom = new JButton("Random");
         btnRandom.addActionListener(_ -> quadTree.random(200));
-        JButton btnClear = new JButton("Clear");
+        var btnClear = new JButton("Clear");
         btnClear.addActionListener(_ -> quadTree.clear());
 
-        JButton btnClose = new JButton("Close");
+        var btnClose = new JButton("Close");
         btnClose.addActionListener(_ -> System.exit(0));
 
         pnlSouth = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -49,7 +49,7 @@ public class QuadTreeFrame extends JFrame {
         return pnlSouth;
     }
 
-    public static void main(String[] args) {
+    static void main() {
         EventQueue.invokeLater(() -> new QuadTreeFrame().setVisible(true));
     }
 }
